@@ -1,0 +1,22 @@
+# Render blueprint. Create the service from this file (New → Blueprint) or copy the two
+# commands into an existing Web Service.
+#
+# buildCommand needs --include=dev: Render sets NODE_ENV=production, which makes npm skip
+# devDependencies, and the build needs esbuild and typescript from there.
+services:
+  - type: web
+    name: twelvepilot
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node apps/server/start.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # replay = the real Twelve Data messages recorded in this repo (no API key).
+      # Change to "live" and set TWELVE_DATA_API_KEY for the live feed.
+      - key: DATA_MODE
+        value: replay
+      - key: TWELVE_DATA_API_KEY
+        sync: false   # Render prompts for this; it is never stored in the repo

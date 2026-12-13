@@ -4,7 +4,28 @@ import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
+
+/**
+ * esbuild and typescript are devDependencies. Hosts that set NODE_ENV=production (Render does)
+ * make `npm install`/`npm ci` skip them, so say that plainly instead of failing with
+ * ERR_MODULE_NOT_FOUND deep in the module loader.
+ */
+async function requireBuildTool(name) {
+  try {
+    return await import(name);
+  } catch (err) {
+    if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+    console.error(
+      `\nBuild tool "${name}" is not installed.\n` +
+      `It is a devDependency, and this install skipped devDependencies ` +
+      `(NODE_ENV=${process.env.NODE_ENV ?? 'unset'}).\n` +
+      `Install them explicitly:  npm ci --include=dev\n`,
+    );
+    process.exit(1);
+  }
+}
+
+const { build } = await requireBuildTool('esbuild');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -29,7 +50,13 @@ await Promise.all([
 ]);
 
 const require = createRequire(import.meta.url);
-const tsc = require.resolve('typescript/bin/tsc');
+let tsc;
+try {
+  tsc = require.resolve('typescript/bin/tsc');
+} catch {
+  console.error('\nBuild tool 	ypescript is not installed (a devDependency). Install them explicitly:  npm ci --include=dev\n');
+  process.exit(1);
+}
 execFileSync(process.execPath, [tsc, '-p', join(root, 'tsconfig.build.json')], { stdio: 'inherit' });
 
 // tsc keeps the `.ts` specifiers we use in source (Node runs .ts natively); published

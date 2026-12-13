@@ -191,7 +191,7 @@ scripts/               dev runner, browser smoke test
 DECISIONS.md           every behavioural rule
 ```
 
-## Deployment (Railway, a single service)
+## Deployment (one service: harness + API + WebSocket on one origin)
 
 [`railway.json`](railway.json) builds with `npm run build`, starts with `node apps/server/start.mjs`, and health-checks `/api/health`.
 
@@ -202,5 +202,18 @@ DECISIONS.md           every behavioural rule
 3. The harness, the API and `/ws` are all served from one origin, so no CORS setup is needed.
 
 The server must run as a long-lived process because it holds WebSocket connections, so serverless hosting won't work.
+
+### Render
+
+[`render.yaml`](render.yaml) is a blueprint: **New → Blueprint** and point it at this repo. To configure a Web Service by hand instead:
+
+| Field | Value |
+|---|---|
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `node apps/server/start.mjs` |
+| Health check path | `/api/health` |
+| Environment | `NODE_VERSION=24`, `DATA_MODE=replay` (or `live` plus `TWELVE_DATA_API_KEY`) |
+
+**`--include=dev` is required.** Render sets `NODE_ENV=production`, so a plain `npm install` skips devDependencies, and the build needs esbuild and TypeScript from there. Without it the build fails with `Cannot find package 'esbuild'`; the build script now reports that reason directly.
 
 **Not yet verified on Railway itself:** the deployment, `wss://` behind Railway's TLS edge, and SIGTERM delivery on redeploy. Locally verified equivalents: a clean Linux build with official Node 24, SIGTERM on Linux, and the full browser e2e over https/wss through a TLS-terminating proxy.

@@ -164,6 +164,18 @@ We have **not found** per-candle integrity states, or this set of selected-range
 
 The x-axis uses time slots. Short gaps stay visible as empty slots, and long gaps (more than 12 missing bars by default) are compressed to a labelled break. Bar width stays the same across pan and resize. A timeframe switch keeps the visible *time range* (D10). To tune gap handling, pass `createChart(el, { timeScale: { maxGapSlots, compressedGapSlots } })`.
 
+## Troubleshooting
+
+**"This Node build has no built-in TypeScript type stripping"** — the server and tests run TypeScript directly through Node, and some distribution packages of Node are compiled without that support (observed: Kali's `nodejs` 24.19.0). Install an official Node 24 from [nodejs.org](https://nodejs.org), or in a shell:
+
+```bash
+curl -fsSLO https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz
+mkdir -p ~/.local/node24 && tar -xJf node-v24.21.0-linux-x64.tar.xz -C ~/.local/node24 --strip-components=1
+export PATH="$HOME/.local/node24/bin:$PATH"     # add to ~/.bashrc or ~/.zshrc to keep it
+```
+
+**"You installed esbuild for another platform"** — `node_modules` holds platform-specific binaries, so it cannot be shared between Windows and WSL (or copied into a container). Run `npm ci` on the side you are using, and use that side only; switching back needs another `npm ci`.
+
 ## Repository layout
 
 ```

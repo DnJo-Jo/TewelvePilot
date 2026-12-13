@@ -15,7 +15,7 @@ On the page: **drag** to pan, **wheel** to zoom, **Shift+drag** to select a rang
 
 Out of the box it **replays real Twelve Data messages** recorded on 2026-12-13 (they ship with the repo), so there is real market data on screen with no key and no internet. For a live feed, put `DATA_MODE=live` and `TWELVE_DATA_API_KEY=…` in `.env` (copy `.env.example`).
 
-Prove it rather than trust it: `npm test` (213 + 39 tests), `npm run test:consumer`, `npm run e2e:lifecycle`, `npm run soak`, and `npm run e2e` while the server runs. **[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)** maps every requirement to the test that proves it, with the recorded outputs.
+Prove it rather than trust it: `npm test` (213 + 39 tests), `npm run test:consumer`, `npm run e2e:lifecycle`, `npm run soak`, and `npm run e2e` while the server runs. **[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)** maps every requirement to the test that proves it, with the recorded outputs. **[docs/REFERENCE.md](docs/REFERENCE.md)** is the one-page list of every command and method.
 
 ---
 

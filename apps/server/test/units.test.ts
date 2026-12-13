@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { parseConfig } from '../src/config.ts';
 import { safeStaticPath } from '../src/http.ts';
 import { createLogger, redact } from '../src/log.ts';
@@ -8,11 +9,16 @@ import { SimulationSource } from '../src/sources.ts';
 import { VolumeDeltaTracker, parsePriceEvent, parseTdDatetime, parseTimeSeries, refineTimestamp } from '../src/twelvedata.ts';
 
 describe('config', () => {
-  test('defaults to simulation and needs no key', () => {
+  test('defaults to replay (the repo ships a recording) and needs no key', () => {
     const { config, errors } = parseConfig({});
     assert.deepEqual(errors, []);
-    assert.equal(config!.dataMode, 'simulation');
+    assert.equal(config!.dataMode, 'replay');
     assert.equal(config!.port, 3001);
+  });
+  test('falls back to simulation when no recording is present', () => {
+    const { config, errors } = parseConfig({ REPLAY_DIR: fileURLToPath(new URL('../src/', import.meta.url)) });
+    assert.deepEqual(errors, []);
+    assert.equal(config!.dataMode, 'simulation');
   });
   test('live mode requires a key; bad values are all reported', () => {
     const { config, errors } = parseConfig({ DATA_MODE: 'live', PORT: 'abc', ALLOWED_ORIGINS: 'not a url', LOG_LEVEL: 'loud' });

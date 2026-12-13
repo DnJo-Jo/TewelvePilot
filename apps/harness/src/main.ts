@@ -201,7 +201,7 @@ async function loadHistory(): Promise<void> {
     const tfMs = parseTimeframe(state.timeframe);
     const bars = aggregateHistory(body.candles, tfMs);
     const r = series.mergeHistory(bars);
-    message(`History: ${r.applied} bars from ${body.source === 'simulation' ? 'SIMULATION' : 'Twelve Data'}${r.rejected ? `, ${r.rejected} rejected` : ''}`);
+    message(`History: ${r.applied} bars from ${body.source === 'simulation' ? 'SIMULATION' : body.source === 'replay' ? 'REPLAY (recorded Twelve Data)' : 'Twelve Data'}${r.rejected ? `, ${r.rejected} rejected` : ''}`);
   } catch (err) {
     if (token === state.historyToken) message(`History failed: ${err instanceof Error ? err.message : String(err)}`, true);
   }

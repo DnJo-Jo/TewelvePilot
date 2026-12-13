@@ -30,7 +30,7 @@ app.server.listen(config.port, () => {
     dataMode: config.dataMode,
     symbols: config.symbols,
   });
-  if (config.dataMode === 'simulation') log.info('SIMULATION mode: all ticks and history are synthetic and labelled as such');
+  if (config.dataMode === 'simulation') log.info('SIMULATION mode: all ticks and history are synthetic and labelled as such (no recording found; set DATA_MODE=live for real data)');
   if (config.dataMode === 'replay') log.info(`REPLAY mode: ${app.source.label}`);
 });
 

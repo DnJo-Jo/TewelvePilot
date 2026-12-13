@@ -8,12 +8,12 @@ renderer. It is built for the Twelve Data Hackathon.
 Needs **Node 24 from [nodejs.org](https://nodejs.org)** (some Linux distribution packages of Node omit the TypeScript support this project uses; `npm start` tells you if yours does) and Chrome for the browser tests.
 
 ```bash
-npm ci && npm run build && npm start      # → http://localhost:3001  (synthetic data, no API key)
+npm ci && npm run build && npm start      # → http://localhost:3001  (no API key needed)
 ```
 
 On the page: **drag** to pan, **wheel** to zoom, **Shift+drag** to select a range (return, high/low with times, max drawdown, volatility, gaps). The right panel's buttons inject edge cases — duplicate, out-of-order, gap, revision, disconnect — and each logs what the library did with it.
 
-For real data, put `DATA_MODE=live` and `TWELVE_DATA_API_KEY=…` in `.env` (copy `.env.example`). `DATA_MODE=replay` plays back real Twelve Data messages recorded on 2026-12-13, for when markets are closed.
+Out of the box it **replays real Twelve Data messages** recorded on 2026-12-13 (they ship with the repo), so there is real market data on screen with no key and no internet. For a live feed, put `DATA_MODE=live` and `TWELVE_DATA_API_KEY=…` in `.env` (copy `.env.example`).
 
 Prove it rather than trust it: `npm test` (213 + 39 tests), `npm run test:consumer`, `npm run e2e:lifecycle`, `npm run soak`, and `npm run e2e` while the server runs. **[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)** maps every requirement to the test that proves it, with the recorded outputs.
 
@@ -46,8 +46,8 @@ To use real data, set `DATA_MODE=live` and `TWELVE_DATA_API_KEY=…` in `.env` (
 | `DATA_MODE` | Data | Key needed | Labelled |
 |---|---|---|---|
 | `live` | Twelve Data WebSocket and REST, through the provider adapter ([docs/PROVIDERS.md](docs/PROVIDERS.md)) | yes | `LIVE` badge |
-| `replay` | **Real** Twelve Data messages recorded on 2026-12-13 ([fixtures](apps/server/fixtures/twelvedata)), time-shifted and looped, for when markets are closed | no | purple `Replay` badge plus a `REPLAY` watermark |
-| `simulation` | Synthetic random walk | no | amber `Simulation` badge plus a `SIMULATION` watermark |
+| `replay` **(default)** | **Real** Twelve Data messages recorded on 2026-12-13 ([fixtures](apps/server/fixtures/twelvedata)), time-shifted and looped, for when markets are closed | no | purple `Replay` badge plus a `REPLAY` watermark |
+| `simulation` | Synthetic random walk. Only the fallback when no recording is present | no | amber `Simulation` badge plus a `SIMULATION` watermark |
 
 To record fresh fixtures from your own key, run `node scripts/record-twelvedata.mjs [seconds]`. It costs 3 REST credits, never prints or writes the key, and also writes a parser-comparison report. What we verified against the real service is in [docs/LIVE_VERIFICATION.md](docs/LIVE_VERIFICATION.md).
 

@@ -434,6 +434,7 @@ The project owner has not yet reviewed these choices.
   3. Replay without a time shift. Rejected: the chart's confirmation watermark uses the clock, so old timestamps would be "late".
 - **Why chosen:** it is the only way to compare the parsers with what the service actually sends. The fixtures make that comparison repeatable offline.
 - **Evidence:** [docs/LIVE_VERIFICATION.md](docs/LIVE_VERIFICATION.md) (findings and mismatches); `providers.test.ts` fixture and replay tests; the e2e run in replay mode.
+  - **Replay is the default data mode** when a recording is present, which it is in this repo. A fresh clone therefore shows real market data with no API key, instead of a synthetic random walk. Synthetic data remains the fallback and is always labelled SIMULATION on the badge and as a chart watermark, as the owner's spec §8 requires.
 - **Status:** confirmed against the live service on 2026-12-13 (crypto and EUR/USD). AAPL `day_volume` is **unverified**: the market was closed, so no AAPL events arrived.
 
 ## D26. Harness test controls (owner spec §8)

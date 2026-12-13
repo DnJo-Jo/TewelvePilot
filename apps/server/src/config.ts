@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DataMode } from '@twelvepilot/protocol';
@@ -31,7 +31,12 @@ export function parseConfig(env: Record<string, string | undefined>): { config?:
   const port = Number(env.PORT ?? 3001);
   if (!Number.isInteger(port) || port < 1 || port > 65_535) errors.push(`PORT must be an integer 1-65535 (got "${env.PORT}")`);
 
-  const dataMode = (env.DATA_MODE ?? 'simulation').trim();
+  // Default: REPLAY the recorded real Twelve Data messages that ship with the repo, so a fresh
+  // clone shows real market data without an API key. Synthetic data is only the fallback when no
+  // recording is present, and it is always labelled SIMULATION (badge + chart watermark).
+  const replayDir = env.REPLAY_DIR?.trim() ? resolve(env.REPLAY_DIR.trim()) : DEFAULT_REPLAY_DIR;
+  const hasRecording = existsSync(replayDir) && readdirSync(replayDir).some((f) => /^ws-\d{4}-\d{2}-\d{2}\.jsonl$/.test(f));
+  const dataMode = (env.DATA_MODE ?? (hasRecording ? 'replay' : 'simulation')).trim();
   if (dataMode !== 'simulation' && dataMode !== 'live' && dataMode !== 'replay') errors.push(`DATA_MODE must be "simulation", "live" or "replay" (got "${dataMode}")`);
 
   const apiKey = env.TWELVE_DATA_API_KEY?.trim() || undefined;
@@ -52,7 +57,6 @@ export function parseConfig(env: Record<string, string | undefined>): { config?:
   };
   const twelveDataWsUrl = urlVar('TWELVE_DATA_WS_URL', ['wss:', 'ws:']);
   const twelveDataRestUrl = urlVar('TWELVE_DATA_REST_URL', ['https:', 'http:']);
-  const replayDir = env.REPLAY_DIR?.trim() ? resolve(env.REPLAY_DIR.trim()) : DEFAULT_REPLAY_DIR;
   if (dataMode === 'replay' && !existsSync(replayDir)) errors.push(`REPLAY_DIR does not exist: ${replayDir}`);
 
   const allowedOrigins = (env.ALLOWED_ORIGINS ?? '')

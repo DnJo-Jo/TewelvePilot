@@ -25,7 +25,7 @@ All were run on 2026-12-13; their verbatim outputs are in the [verification log]
 | B3 | The core runs in Node with no DOM | done | `src/core` | `node-safety.test.ts` (source and built `dist/index.js` in a fresh Node process); `tsconfig.core.json` has `lib: ES2023`, `types: []` |
 | B4 | Thin server: config, API-key protection, WebSocket relay only | done | `apps/server` | `units.test.ts` (config, log redaction), `integration.test.ts`; [DATA_HYGIENE.md](DATA_HYGIENE.md) |
 | B5 | `node:test` tests | done | `*/test/**` | 213 chart-core + 39 server tests pass (log §1) |
-| B6 | Outputs: ES module, single-file bundle, `.d.ts` | done | `packages/chart-core/dist` | consumer (log §2) |
+| B6 | Outputs: ES module, single-file bundle, `.d.ts` | done | `packages/chart-core/dist` | consumer (log §2): the packed tarball is installed in a throwaway project, the ESM entry runs in Node, and the single-file bundle is loaded with a plain `<script src>` in a bare HTML page **in headless Chrome**, where the check counts painted candle pixels |
 | B7 | Deployed to Railway | **unverified** | `railway.json` | Not deployed from this machine: I have no Railway access. The config and the same-origin model are tested locally (§11 rows) |
 | B8 | Study existing tools; verified research | done | [RESEARCH.md](RESEARCH.md), [FEATURE_MATRIX.md](FEATURE_MATRIX.md) | `scripts/verify-research.mjs`: 42/42 checks (run earlier on 2026-12-13, **not re-run** for this report) |
 | B9 | Benchmark | **partial** | `scripts/soak.mjs` | Our own frame times and memory are measured (log §5). **No comparative benchmark** against other libraries was run |
@@ -135,7 +135,7 @@ All were run on 2026-12-13; their verbatim outputs are in the [verification log]
 |---|---|---|---|
 | V1 | This table | done | this file |
 | V2 | Core unit tests including the randomized stream test | done | log §1 |
-| V3 | Consumer test: npm pack, install, ESM with types, script tag in a bare HTML page | done | log §2 |
+| V3 | Consumer test: npm pack, install, ESM with types, script tag in a bare HTML page | done | log §2. The bare page is opened **in headless Chrome**: 2 canvases, `window.TwelvePilotChart.createChart` is a function, 90 ticks accepted, and 6560 up-coloured + 7767 down-coloured pixels are actually painted |
 | V4 | Real-browser tests: candles drawn, 100 create/destroy with zero leaks, duplicate and late, timeframe and symbol switch, resize, touch (pinch, long-press), no console errors | done | log §3 (lifecycle), log §4 (e2e) |
 | V5 | Soak: accelerated 1 h at 1 event/s/symbol with reconnects; memory bounded; no layout jumps; frame time reported | done (accelerated: 180 virtual min; see the limits below) | log §5 |
 | V6 | Only results actually run are claimed; outputs pasted | done | log below |
@@ -179,6 +179,8 @@ These are verbatim excerpts of the actual runs, on Windows 11 with Node 24.21.0 
 ```
 
 ### §2 `node scripts/consumer-test.mjs`
+
+Steps: `npm pack` → install the tarball into a throwaway project → type-check a TypeScript consumer against the shipped `.d.ts` (twice) → run the ES module in plain Node → load `dist/twelvepilot-chart.min.js` with a plain `<script src>` in a bare HTML page **in headless Chrome** and count painted pixels.
 ```
 packed twelvepilot-chart-core-0.1.0.tgz: 85 files, 281.3 kB
 ✔ tarball has the ES modules, the single-file bundle and .d.ts files

@@ -3,6 +3,22 @@
 A lean financial charting library written from scratch in vanilla TypeScript, with its own canvas
 renderer. It is built for the Twelve Data Hackathon.
 
+## Try it in a minute
+
+Needs **Node 24 from [nodejs.org](https://nodejs.org)** (some Linux distribution packages of Node omit the TypeScript support this project uses; `npm start` tells you if yours does) and Chrome for the browser tests.
+
+```bash
+npm ci && npm run build && npm start      # → http://localhost:3001  (synthetic data, no API key)
+```
+
+On the page: **drag** to pan, **wheel** to zoom, **Shift+drag** to select a range (return, high/low with times, max drawdown, volatility, gaps). The right panel's buttons inject edge cases — duplicate, out-of-order, gap, revision, disconnect — and each logs what the library did with it.
+
+For real data, put `DATA_MODE=live` and `TWELVE_DATA_API_KEY=…` in `.env` (copy `.env.example`). `DATA_MODE=replay` plays back real Twelve Data messages recorded on 2026-12-13, for when markets are closed.
+
+Prove it rather than trust it: `npm test` (213 + 39 tests), `npm run test:consumer`, `npm run e2e:lifecycle`, `npm run soak`, and `npm run e2e` while the server runs. **[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)** maps every requirement to the test that proves it, with the recorded outputs.
+
+---
+
 - **No charting libraries and no UI frameworks.** Runtime dependencies are zero for the library and one (`ws`) for the server.
 - **The core runs in Node without a DOM.** It turns ticks into candles, handles backfill merging, dedupe, confirmation, retention and range statistics, and holds the viewport math.
 - **The canvas renderer** draws against a minimal context interface, so it can be tested in Node.

@@ -1,0 +1,12 @@
+{
+  "name": "@twelvepilot/harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vanilla TypeScript demo/test harness for @twelvepilot/chart-core (no framework).",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

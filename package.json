@@ -1,0 +1,36 @@
+{
+  "name": "twelvepilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TwelvePilot: a lean, dependency-free financial charting library (canvas), with a vanilla harness and a Twelve Data relay.",
+  "type": "module",
+  "workspaces": [
+    "packages/protocol",
+    "packages/chart-core",
+    "apps/harness",
+    "apps/server"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @twelvepilot/chart-core && npm run build -w @twelvepilot/harness",
+    "start": "node apps/server/start.mjs",
+    "pretest": "node scripts/check-node.mjs",
+    "test": "npm test -w @twelvepilot/chart-core && npm test -w @twelvepilot/server",
+    "test:core": "npm run test:core -w @twelvepilot/chart-core",
+    "test:dom": "npm run test:dom -w @twelvepilot/chart-core",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "verify": "npm run typecheck && npm run build && npm test",
+    "e2e": "node scripts/e2e-smoke.mjs",
+    "e2e:lifecycle": "node scripts/e2e-lifecycle.mjs",
+    "test:consumer": "node scripts/consumer-test.mjs",
+    "soak": "node scripts/soak.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@twelvepilot/chart-core",
+  "version": "0.1.0",
+  "description": "Lean, dependency-free financial charting: tick→candle core (runs in Node), canvas renderer, DOM facade.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dom": {
+      "source": "./src/dom/index.ts",
+      "types": "./dist/types/dom/index.d.ts",
+      "default": "./dist/dom.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.dom.json && tsc -p tsconfig.test.json",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:core": "node --test --test-reporter=spec \"test/core/*.test.ts\" \"test/render/*.test.ts\"",
+    "test:dom": "node --test --test-reporter=spec \"test/dom/*.test.ts\""
+  }
+}

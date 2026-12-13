@@ -1,0 +1,6 @@
+{
+  "//": "Core + renderer: NO DOM lib and no Node types, so any DOM/Node global is a compile error.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["src/core", "src/render-canvas", "src/index.ts"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@twelvepilot/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Types-only relay protocol shared by the server and the harness. No runtime code.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

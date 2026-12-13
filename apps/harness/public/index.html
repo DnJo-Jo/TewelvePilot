@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TwelvePilot — chart harness</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <strong class="brand">Twelve<span>Pilot</span></strong>
+      <label class="field">Symbol <select id="symbol" aria-label="Symbol"></select></label>
+      <div id="timeframes" class="segmented" role="tablist" aria-label="Timeframe"></div>
+      <span id="mode" class="badge" title="Where the data comes from">…</span>
+      <span id="conn" class="conn" role="status" aria-live="polite"><i></i><b>connecting</b></span>
+    </header>
+    <main class="layout">
+      <section id="chart" class="chart" aria-label="Price chart"></section>
+      <aside class="panel">
+        <h2>Candle <small id="candle-label">latest</small></h2>
+        <dl id="candle" class="grid"></dl>
+        <h2>View</h2>
+        <div class="buttons" id="view-buttons">
+          <button id="select-mode" type="button" aria-pressed="false" title="Drag to select a range (or Shift+drag; long-press+drag on touch). Keyboard: S">Select range</button>
+          <button id="series-type" type="button" title="Switch between candles and a close line">Line</button>
+          <button id="integrity" type="button" aria-pressed="true" title="Show forming / revised / backfilled / gap marks">Integrity marks</button>
+          <button id="theme" type="button">Light theme</button>
+        </div>
+        <div class="buttons" id="ranges" aria-label="Visible range">
+          <button type="button" data-range="3600000">1h</button>
+          <button type="button" data-range="14400000">4h</button>
+          <button type="button" data-range="86400000">1D</button>
+          <button type="button" data-range="all">All</button>
+        </div>
+        <h2>Selection <small id="selection-hint">shift+drag</small></h2>
+        <dl id="selection" class="grid"></dl>
+        <h2>Visible range</h2>
+        <dl id="range" class="grid"></dl>
+        <h2>Integrity report</h2>
+        <dl id="counters" class="grid"></dl>
+        <h2>Edge cases <small>test injections, labelled in the log</small></h2>
+        <div class="buttons" id="edge-buttons">
+          <button id="disconnect" type="button" title="Drop the WebSocket; Reconnect backfills the gap and marks it">Disconnect</button>
+          <button id="dup" type="button" title="Re-send the last received tick unchanged">Send duplicate</button>
+          <button id="ooo" type="button" title="A tick inside the current candle, older than its last tick, above its high">Out-of-order tick</button>
+          <button id="gap" type="button" title="Drop incoming ticks for the next 2 buckets: a real gap, nothing fabricated">Inject gap</button>
+          <button id="revise" type="button" title="A late tick for the newest confirmed candle (revises it if inside the 5-minute revision window)">Inject revision</button>
+          <button id="selftest" type="button" title="Re-send the last tick (duplicate) and a tick older than the revision window (late); both must be rejected">Self-test dedupe/late</button>
+        </div>
+        <ol id="log" class="log" aria-live="polite"></ol>
+        <h2>Lifecycle</h2>
+        <div class="buttons">
+          <button id="fit" type="button">Fit</button>
+          <button id="resize" type="button" title="Toggle the chart container width (ResizeObserver path)">Resize</button>
+          <button id="recreate" type="button" title="destroy() the chart and create a new one on the same series">Recreate chart</button>
+        </div>
+        <h2>Diagnostics <small>live</small></h2>
+        <dl id="diag" class="grid"></dl>
+        <p id="lifecycle" class="muted"></p>
+        <p id="message" class="muted"></p>
+      </aside>
+    </main>
+    <footer class="muted">Drag to pan · wheel/pinch to zoom · Shift+drag to select · arrows / +− / Home / End · double-click to fit · all times UTC</footer>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
